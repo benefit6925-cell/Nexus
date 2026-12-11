@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>nexUS</title><meta name="theme-color" content="#ff6127">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="nexUS">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff6127;--g:#858585;--ink:#1d1d1d;--line:#e9e8e5;--soft:#f6f5f2;--ok:#1f9d55;--bad:#d64541;--sp:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 Archivo,system-ui,sans-serif;color:var(--ink);background:var(--soft);padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+button,input,select,a,li{touch-action:manipulation}
+.logo{font-weight:800;font-size:26px;margin:0;letter-spacing:-.02em}.logo span{color:var(--g)}.logo b{color:var(--o);font-size:1.25em}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .who{text-align:right;line-height:1.25}.top small{display:block;color:var(--g)}.top a{color:var(--g);cursor:pointer;text-decoration:underline;font-size:13px}
+main{padding:16px;max-width:1000px;margin:auto}
+.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+input,select{width:100%;min-height:46px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{border-color:var(--o);outline:2px solid #ff612755;outline-offset:1px}
+button,.btn{min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:transform .15s var(--sp),box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:active,.btn:active{transform:scale(.96)}button:disabled{opacity:.45}
+.pri{background:linear-gradient(135deg,#ff6127,#ff8a4c)!important;color:#fff!important;border:0!important;box-shadow:0 4px 16px #ff612747}
+@media(hover:hover){button:not(:disabled):hover,.btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0001}.list li:hover{transform:translateY(-2px);box-shadow:0 6px 18px #0001}}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;margin-bottom:12px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:flex;gap:12px;align-items:center;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:transform .15s var(--sp),box-shadow .2s}
+.list li:active{transform:scale(.98)}
+.ph,.list i{width:44px;height:44px;border-radius:50%;background:#ffe9e1;color:var(--o);display:grid;place-items:center;font-style:normal;font-weight:800;flex:none;overflow:hidden}
+.ph{width:68px;height:68px;font-size:20px}.ph img{width:100%;height:100%;object-fit:cover;object-position:center 25%}.ph.zoomable{cursor:zoom-in}
+.mut,small{color:var(--g)}.err{color:var(--bad)}.empty{color:var(--g);cursor:default!important}
+.chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--g);white-space:nowrap}.chip.ok{background:#e3f5e8;color:var(--ok)}
+.alert{background:#fff3ee;border-left:4px solid var(--o);padding:12px;margin-bottom:12px;border-radius:0 12px 12px 0}
+.alert a{display:inline-block;margin:6px 12px 0 0;font-weight:600;cursor:pointer;text-decoration:underline}
+.bar{display:flex;gap:8px;margin-bottom:8px}.bar select{width:auto}.bar button,.bar .btn{flex:1}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;gap:6px}.seg button{min-width:78px}.seg .p.on{background:var(--ok);color:#fff;border-color:var(--ok)}.seg .a.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.login{max-width:360px;margin:12vh auto;padding:16px;display:grid;gap:10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+nav button{flex:1;border:0;border-radius:0;background:none;min-height:62px;color:var(--g);font-size:13px;box-shadow:none}
+nav .on{color:var(--o);box-shadow:inset 0 3px var(--o)}
+dialog{border:0;border-radius:20px;padding:18px;width:min(92vw,460px);max-height:90vh;margin:auto}
+dialog[open]{animation:up .3s var(--sp)}@keyframes up{from{opacity:0;transform:translateY(24px) scale(.97)}}
+dialog::backdrop{background:#0007;backdrop-filter:blur(3px)}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-100px);z-index:99999;max-width:min(92vw,380px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;text-align:center;transition:transform .35s var(--sp);pointer-events:none}.toast.show{transform:translate(-50%,0)}
+h3{margin:22px 0 4px}
+body.busy::before{content:'';position:fixed;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--o),transparent);animation:ld 1s linear infinite;z-index:100000}
+@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:560px){dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:20px 20px 0 0}}
+@media(min-width:900px){body{padding:0 0 0 210px}.top{margin-left:-210px}
+nav{top:0;bottom:auto;right:auto;width:210px;flex-direction:column;padding:78px 12px 12px;border-top:0;border-right:1px solid var(--line);gap:4px;z-index:4}
+nav button{min-height:48px;border-radius:12px;justify-content:flex-start;padding-left:16px;font-size:15px}nav .on{background:#fff3ee;box-shadow:none}
+.list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+dialog.lb{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:#000;overflow:hidden}
+dialog.lb[open]{display:flex;align-items:center;justify-content:center;animation:fade .25s ease both}
+dialog.lb img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+.lbx{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#000a;color:#fff;border:0;font-size:30px;line-height:1}
+.lbn{position:absolute;left:0;right:0;bottom:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#fff;text-align:center;background:linear-gradient(transparent,#000a)}.lbn small{display:block;color:#ccc}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div id="app"></div><div id="t" class="toast"></div><dialog id="dlg"></dialog><dialog id="lb" class="lb" onclick="this.close()"></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const API='https://script.google.com/macros/s/AKfycbwWMBAZU5MCQqyVz2GoUlBhWGSoAuAvEKDBbnqlFUldO2BqTgsNOzi4iAdLl4MA3PVpZw/exec';   // the Apps Script back end
+const st={get:()=>{try{return localStorage.getItem('nx_t')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('nx_t',v):localStorage.removeItem('nx_t')}catch(e){}}};
+const ymd=o=>new Date(Date.now()+o*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let ip,T=st.get(),D,tab='youth',q='',filt='all',gf='all',rs='',marks={},rd=ymd(0);
+const run=async(fn,...a)=>{   // API boundary: a plain POST, no cookies, so extra Google accounts on the phone cannot interfere
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+  try{
+    const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args:a}),redirect:'follow',signal:ac.signal});
+    const j=await r.json();
+    if(j.error)throw new Error(j.error);
+    return j.data;
+  }catch(e){
+    if(e.name==='AbortError')throw new Error('That took too long. Check your connection and try again.');
+    if(e.name==='SyntaxError')throw new Error('The server sent an unexpected reply. Try again in a moment.');
+    if(e.name==='TypeError')throw new Error('No connection to the server. Check your internet and try again.');
+    throw e;
+  }finally{clearTimeout(tm)}
+};
+const mgr=()=>D.me.role!=='Leader',ini=y=>y.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),show=d=>{if(!d.open)d.showModal()};
+function toast(m){const e=$('#t');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('show');const x=$('#dt');if(x)x.remove()},3500);const d=$('#dlg');if(d.open){let x=$('#dt');if(!x){x=document.createElement('p');x.id='dt';x.className='err';d.appendChild(x)}x.textContent=m}}
+let busy=0;const KEEP=new Set(['saveRegister']);
+function fail(e){const m=String(e&&e.message||e);if(m.includes('SESSION')){out();return}toast(m.replace(/^Error:\s*/,''))}
+// API boundary: every server call goes through run()/act(). When moving off Apps Script, swap run() for fetch/WebSocket and the screens stay as they are.
+async function act(fn,...a){busy++;document.body.classList.add('busy');try{return await run(fn,T,...a)}catch(e){fail(e);return null}finally{if(!--busy)document.body.classList.remove('busy')}}
+async function refresh(){const d=await act('getData');if(d){D=d;render()}}
+async function doit(fn,...a){const x=await act('api',fn,a);if(x&&x.d){D=x.d;render();return x.r||{ok:true}}if(!KEEP.has(fn)&&D)render();return null}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(D)render()});
+async function installApp(){if(!ip)return;ip.prompt();await ip.userChoice;ip=null;if(D)render()}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function out(){T='';st.set('');loginView()}
+
+function loginView(){
+  $('#app').innerHTML=`<div class="login fade"><h1 class="logo"><span>nex</span><b>US</b></h1><p class="mut">Sign in with your email or full name, and your access code.</p>
+  <input id="em" placeholder="Email or full name" autocomplete="username" onkeydown="if(event.key==='Enter')$('#cd').focus()"><input id="cd" type="password" placeholder="Access code" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+  <button class="pri" onclick="signIn()">Sign in</button><p id="er" class="err"></p></div>`;
+}
+async function signIn(){
+  const r=await run('login',$('#em').value,$('#cd').value).catch(e=>({error:'Could not connect. Try again.'}));
+  if(r.error){$('#er').textContent=r.error;return}
+  T=r.token;st.set(T);refresh();
+}
+
+function render(){
+  const tabs=(mgr()?[['youth','Youth'],['reg','Register'],['sq','Squads'],['tm','Team']]:[['youth','My squad'],['reg','Register']]).concat(D.me.canDelete?[['rq','Requests'+(D.requests.length?' ('+D.requests.length+')':'')]]:[]);
+  const V={youth:youthView,reg:regView,sq:sqView,tm:tmView,rq:rqView}[tab]();
+  $('#app').innerHTML=`<header class="top"><h1 class="logo"><span>nex</span><b>US</b></h1><div class="who"><b>${esc(D.me.name)}</b><small>${esc(D.me.role)}</small>${ip?'<a onclick="installApp()">Install app</a> &nbsp; ':''}<a onclick="out()">Sign out</a></div></header>
+  <nav>${tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="nv('${t[0]}')">${t[1]}</button>`).join('')}</nav><main class="fade">${V}</main>`;
+  if(tab==='youth'){drawList();$('#q').oninput=e=>{q=e.target.value;drawList()};if($('#f'))$('#f').onchange=e=>{filt=e.target.value;drawList()};$('#g').onchange=e=>{gf=e.target.value;drawList()}}
+  if(tab==='reg'){$('#rd').onchange=e=>{rd=e.target.value;render()};if($('#rs'))$('#rs').onchange=e=>{rs=e.target.value;render()}}
+}
+function nv(t){tab=t;render();scrollTo(0,0)}
+document.addEventListener('keydown',e=>{if(e.key==='/'&&D&&tab==='youth'&&$('#q')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
+
+function alerts(){
+  const by={};D.att.forEach(a=>(by[a.id]=by[a.id]||[]).push(a));
+  return D.youth.filter(y=>{const l=(by[y.id]||[]).sort((a,b)=>b.d.localeCompare(a.d));return l.length>1&&l[0].s==='Absent'&&l[1].s==='Absent'});
+}
+function sqLabel(no){const s=D.squads.find(x=>x.no==no);return 'Squad '+no+(s&&s.leaderName?' ('+s.leaderName+')':'')}
+function youthView(){
+  const al=alerts();
+  return `${al.length?`<div class="alert"><b>${al.length} need a call.</b> They missed their last two Sundays.<br>${al.map(y=>`<a onclick="openY('${y.id}')">${esc(y.nick||y.name)}</a>`).join('')}</div>`:''}
+  <div class="bar"><button class="pri" onclick="addY()">+ Add youth</button></div>
+  <div class="bar" style="flex-wrap:wrap"><input id="q" style="flex:1 1 100%" placeholder="Search ${D.youth.length} youths (press / to jump here)" value="${esc(q)}"><select id="g" style="flex:1"><option value="all">Brothers and sisters</option><option value="Brother" ${gf==='Brother'?'selected':''}>Brothers</option><option value="Sister" ${gf==='Sister'?'selected':''}>Sisters</option><option value="none" ${gf==='none'?'selected':''}>Not set</option></select>${mgr()?`<select id="f" style="flex:1"><option value="all">All squads</option><option value="none" ${filt==='none'?'selected':''}>Unassigned</option>${D.squads.map(s=>`<option value="${s.no}" ${String(s.no)===filt?'selected':''}>Squad ${s.no}</option>`).join('')}</select>`:''}</div>
+  <small id="cnt"></small>
+  <ul class="list" id="ul"></ul>`;
+}
+function drawList(){
+  const L=D.youth.filter(y=>(y.name+' '+y.nick).toLowerCase().includes(q.toLowerCase())&&(filt==='all'||(filt==='none'&&!y.squad)||String(y.squad)===filt)&&(gf==='all'||(gf==='none'?!y.sex:y.sex===gf)));
+  $('#cnt').textContent=L.length+' shown';
+  $('#ul').innerHTML=L.map(y=>`<li onclick="openY('${y.id}')"><i>${esc(ini(y))}</i><div><b>${esc(y.name)}</b><br><small>${y.squad?esc(sqLabel(y.squad)):'No squad yet'}</small></div></li>`).join('')||`<li class="empty">${mgr()?'No youths match.':'No youths in your squad yet. Ask an admin to assign them.'}</li>`;
+}
+function openY(id){
+  const y=D.youth.find(x=>x.id===id),h=D.att.filter(a=>a.id===id).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,4),wa=String(y.phone).replace(/\D/g,'').replace(/^0/,'234'),em=String(y.email).toLowerCase(),lead=D.squads.find(s=>s.leader&&((em&&s.leader===em)||s.leader==='id:'+y.id)),acc=D.people.find(p=>(em&&String(p.email).toLowerCase()===em)||String(p.email)==='id:'+y.id),dg=$('#dlg');
+  dg.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class="ph" id="ph">${esc(ini(y))}</div><div><h2 style="margin:0">${esc(y.name)}</h2><span class="mut">${y.nick?'Called '+esc(y.nick):''}</span></div></div>
+  <div class="bar" style="margin-top:12px;flex-wrap:wrap"><button onclick="pickPhoto('${id}')">${y.photo?'Change photo':'Add photo'}</button><button onclick="editY('${id}')">Edit details</button>${mgr()&&y.manual?`<button onclick="rmPhoto('${id}')">Remove photo</button>`:''}</div><small id="pn"></small>
+  <p><a href="tel:${esc(y.phone)}">Call</a> &nbsp; <a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a></p>
+  ${[['Phone',y.phone],['Other phone',y.other],['Email',y.email],['Address',y.addr],['Occupation',y.job],['Birthday',y.bday],['Brother or sister',y.sex]].filter(r=>r[1]).map(r=>`<div class="row"><span class="mut">${r[0]}</span><span>${esc(r[1])}</span></div>`).join('')}
+  ${mgr()?`<div class="row"><span class="mut">Squad</span><select style="width:auto" onchange="asg('${id}',this.value)"><option value="">Unassigned</option>${D.squads.map(s=>`<option value="${s.no}" ${s.no==y.squad?'selected':''}>${esc(sqLabel(s.no))}</option>`).join('')}</select></div><div class="row"><span class="mut">Team access</span>${acc?`<span>${esc(acc.role)}${lead?', Squad '+lead.no:''} ${acc.role==='Admin'||(acc.role==='Manager'&&D.me.role!=='Admin')?'':`<button onclick="rmAcc('${id}')">Remove</button>`}</span>`:`<span class="seg"><button class="pri" onclick="mkLead('${id}')">Squad leader</button>${D.me.role==='Admin'?`<button onclick="mkMgr('${id}')">Manager</button>`:''}</span>`}</div>`:''}
+  <div class="row"><span class="mut">Recent Sundays</span><span>${h.map(a=>esc(a.d.slice(5))+' '+a.s[0]).join(', ')||'None yet'}</span></div>
+  <div class="row"><span class="mut">Record</span>${D.me.canDelete?`<button onclick="delY('${id}')">Delete record</button>`:`<button onclick="reqDel('${id}')">Request deletion</button>`}</div>
+  <button style="width:100%;margin-top:14px" onclick="$('#dlg').close()">Close</button>`;
+  show(dg);
+  if(y.photo)act('photo',id).then(r=>{if(!r)return;if(r.src&&$('#ph')){$('#ph').innerHTML=`<img src="${r.src}" alt="">`;$('#ph').classList.add('zoomable');$('#ph').onclick=()=>zoom(id,y.name);if($('#pn'))$('#pn').textContent='Tap the photo to enlarge'}else if(r.note&&$('#pn'))$('#pn').textContent=r.note});
+}
+async function zoom(id,name){
+  const im=$('#ph img');if(!im)return;const lb=$('#lb');
+  lb.innerHTML=`<img id="lbi" src="${im.src}" alt=""><button class="lbx" aria-label="Close" onclick="event.stopPropagation();$('#lb').close()">&times;</button><div class="lbn"><b>${esc(name)}</b><small id="lbs">Loading full quality...</small></div>`;
+  show(lb);
+  const r=await act('photoFull',id),s=$('#lbs');
+  if(r&&r.src&&$('#lbi'))$('#lbi').src=r.src;
+  if(s)s.textContent='';
+}
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};im.onerror=no;im.src=u})}
+function pickPhoto(id){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;toast('Saving photo...');try{const d=await shrink(f),r=await doit('savePhoto',id,d);if(r){openY(id);toast('Photo saved.')}}catch(e){toast('Could not read that image.')}};i.click()}
+async function rmPhoto(id){if(confirm('Remove the uploaded photo?')){await doit('removePhoto',id);openY(id)}}
+async function asg(id,no){await doit('assign',id,no)}
+async function mkLead(id){if(!confirm('Make this youth a squad leader? They get their own squad and a sign-in code.'))return;const r=await doit('makeLeader',id);if(r)codeDlg('Squad leader added',r,id)}
+async function mkMgr(id){if(!confirm('Make this youth a manager? Managers can create squads, assign leaders and add people.'))return;const r=await doit('makeManager',id);if(r)codeDlg('Manager added',r,id)}
+function codeDlg(title,r,id){
+  const dg=$('#dlg');
+  dg.innerHTML=`<h2 style="margin-top:0">${title}</h2><p><b>${esc(r.name)}</b> ${r.squad?'now leads Squad '+r.squad+'.':'is now a manager.'}</p>${r.code?`<div class="row"><span class="mut">Sign in with</span><span>${esc(r.login)}</span></div><div class="row"><span class="mut">Access code</span><b>${esc(r.code)}</b></div><p class="mut">Send this to them privately. The code is not shown again.</p>`:'<p class="mut">They already had a sign-in. Their code is unchanged.</p>'}<div class="bar"><button onclick="undoAcc('${id}')">Undo, remove access</button><button class="pri" onclick="$('#dlg').close()">Done</button></div>`;
+  show(dg);
+}
+async function undoAcc(id){const r=await doit('removeAccess',id);if(r){$('#dlg').close();toast('Undone.')}}
+async function rmAcc(id){if(!confirm('Remove their team access? If their squad is empty it is deleted too.'))return;const r=await doit('removeAccess',id);if(r){toast(r.squadRemoved?'Access and empty squad removed.':'Access removed.');openY(id)}}
+function youthForm(y){y=y||{};const v=k=>esc(y[k]||'');return `<h2 style="margin-top:0">${y.id?'Edit details':'Add youth'}</h2><div style="display:grid;gap:8px"><input id="f_name" placeholder="Full name *" value="${v('name')}"><input id="f_nick" placeholder="What should we call them?" value="${v('nick')}"><input id="f_phone" type="tel" placeholder="WhatsApp number" value="${v('phone')}"><label class="mut">Birthday<input id="f_bd" type="date" value="${esc(y.bi||'')}"></label><select id="f_sex"><option value="">Brother or sister?</option><option ${y.sex==='Brother'?'selected':''}>Brother</option><option ${y.sex==='Sister'?'selected':''}>Sister</option></select><input id="f_addr" placeholder="House address" value="${v('addr')}"><input id="f_job" placeholder="Occupation" value="${v('job')}"><input id="f_other" type="tel" placeholder="Other phone number" value="${v('other')}"><input id="f_email" type="email" placeholder="Email (optional)" value="${v('email')}"></div><div class="bar" style="margin-top:14px"><button onclick="$('#dlg').close()">Cancel</button><button class="pri" onclick="saveY('${y.id||''}')">Save</button></div>`}
+function addY(){const dg=$('#dlg');dg.innerHTML=youthForm();show(dg)}
+function editY(id){const dg=$('#dlg');dg.innerHTML=youthForm(D.youth.find(x=>x.id===id));show(dg)}
+async function saveY(id){
+  const d={name:$('#f_name').value,nick:$('#f_nick').value,phone:$('#f_phone').value,birthday:$('#f_bd').value,gender:$('#f_sex').value,address:$('#f_addr').value,job:$('#f_job').value,other:$('#f_other').value,email:$('#f_email').value};
+  const r=await doit(id?'editYouth':'addYouth',...(id?[id,d]:[d]));if(!r)return;
+  if(id){openY(id);toast('Saved.');return}
+  if(D.youth.find(x=>x.id===r.id)){openY(r.id);toast(r.placed?'Youth added to Squad '+r.placed+'.':'Youth added.')}else{$('#dlg').close();toast('Youth added. Ask an admin to place them in a squad.')}
+}
+
+/* ---------- register ---------- */
+const fin=()=>D.finals.includes(rd),sub=n=>D.regs.some(r=>r.d===rd&&String(r.no)===String(n));
+function cnt(n){const a={};D.att.filter(x=>x.d===rd).forEach(x=>a[x.id]=x.s);const m=D.youth.filter(y=>String(y.squad)===String(n));return{n:m.length,p:m.filter(y=>a[y.id]==='Present').length,a:m.filter(y=>a[y.id]==='Absent').length}}
+function chip(n){const c=cnt(n);return fin()?'<span class="chip ok">Final</span>':sub(n)?'<span class="chip ok">Submitted</span>':c.p+c.a?'<span class="chip">Draft</span>':'<span class="chip">Not started</span>'}
+function overview(pend){return `<div class="card"><div class="row" style="border:0"><b>Overview for this date</b>${fin()?'<span class="chip ok">Finalized</span>':''}</div>${D.squads.map(s=>{const c=cnt(s.no);return `<div class="row" style="cursor:pointer" onclick="pickSq(${s.no})"><span>${esc(sqLabel(s.no))}</span><span><small>${c.p} present, ${c.a} absent</small> ${chip(s.no)}</span></div>`}).join('')||'<p class="mut">No squads yet.</p>'}
+  ${fin()?`<div class="bar" style="margin-top:10px"><button class="pri" onclick="pdf()">Download PDF</button>${D.me.role==='Admin'?'<button onclick="reopenSvc()">Reopen service</button>':''}</div>`:`<div class="bar" style="margin-top:10px"><button onclick="pdf()">Draft PDF</button><button class="pri" onclick="finalize(${pend})">Final submit</button></div>`}</div>`}
+function regView(){
+  if(!rs&&D.squads.length)rs=String(D.squads[0].no);
+  marks={};D.att.filter(a=>a.d===rd).forEach(a=>marks[a.id]=a.s);
+  const lock=fin()||(sub(rs)&&!mgr()),L=D.youth.filter(y=>String(y.squad)===rs),c=cnt(rs),pend=D.squads.filter(s=>s.count&&!sub(s.no)).length;
+  return `<div class="bar"><input type="date" id="rd" value="${rd}" ${mgr()?'':`min="${ymd(-7)}" max="${ymd(0)}"`}>${D.squads.length>1?`<select id="rs">${D.squads.map(s=>`<option value="${s.no}" ${String(s.no)===rs?'selected':''}>Squad ${s.no}</option>`).join('')}</select>`:''}</div>
+  ${mgr()?overview(pend):''}
+  <div class="row"><div><b>${rs?esc(sqLabel(rs)):'No squad yet'}</b><br><small id="prog">${c.p+c.a} of ${L.length} marked</small></div>${rs?chip(rs):''}</div>
+  <ul class="list">${L.map(y=>`<li style="cursor:default"><i>${esc(ini(y))}</i><div style="flex:1"><b>${esc(y.name)}</b></div><div class="seg" data-y="${y.id}"><button data-s="Present" ${lock?'disabled':''} class="p ${marks[y.id]==='Present'?'on':''}" onclick="setSt('${y.id}','Present')">Present</button><button data-s="Absent" ${lock?'disabled':''} class="a ${marks[y.id]==='Absent'?'on':''}" onclick="setSt('${y.id}','Absent')">Absent</button></div></li>`).join('')||'<li class="empty">No youths in this squad yet.</li>'}</ul>
+  ${lock?`<p class="mut">${fin()?'This service is finalized.':'Submitted and locked. Ask the admin to reopen it.'}</p>`:L.length?'<div class="bar" style="margin-top:14px"><button onclick="saveReg(false)">Save draft</button><button class="pri" onclick="saveReg(true)">Submit register</button></div>':''}
+  ${mgr()&&rs&&sub(rs)&&!fin()?'<button style="width:100%;margin-top:8px" onclick="reopenReg()">Reopen this squad</button>':''}`;
+}
+function pickSq(n){rs=String(n);render();scrollTo(0,0)}
+function setSt(id,s){marks[id]=s;document.querySelectorAll(`[data-y="${id}"] button`).forEach(b=>b.classList.toggle('on',b.dataset.s===s));const L=D.youth.filter(y=>String(y.squad)===rs);$('#prog').textContent=L.filter(y=>marks[y.id]).length+' of '+L.length+' marked'}
+async function saveReg(sb){if(sb&&!confirm('Submit this register? You will not be able to change it afterwards.'))return;const r=await doit('saveRegister',rd,rs,marks,sb);if(r)toast(sb?'Register submitted.':'Draft saved.')}
+async function reopenReg(){if(await doit('reopenRegister',rd,rs))toast('Squad reopened.')}
+async function finalize(p){if(!confirm(p?p+' squad(s) have not submitted. Final submit anyway?':'Final submit this service? All registers will be locked.'))return;if(await doit('finalize',rd,true)){toast('Service finalized.');pdf()}}
+async function reopenSvc(){if(confirm('Reopen this service for editing?')&&await doit('reopenService',rd))toast('Service reopened.')}
+async function pdf(){
+  const r=await act('pdfReport',rd);if(!r)return;
+  const b=atob(r.data),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+  const u=URL.createObjectURL(new Blob([a],{type:'application/pdf'})),dg=$('#dlg');
+  dg.innerHTML=`<h2 style="margin-top:0">PDF ready</h2><p class="mut">Download it, then attach it in WhatsApp.</p><div class="bar"><a class="btn pri" href="${u}" download="${esc(r.name)}">Download</a><a class="btn" href="${u}" target="_blank" rel="noopener">Open</a></div><button style="width:100%" onclick="$('#dlg').close()">Close</button>`;show(dg);
+}
+
+/* ---------- squads, team, requests ---------- */
+function sqView(){
+  return `<div class="row"><span>Youths per squad</span><select style="width:auto" onchange="doit('setSize',this.value)">${[5,6,7,8,9,10].map(n=>`<option ${n==D.size?'selected':''}>${n}</option>`).join('')}</select></div>
+  <div class="bar" style="margin-top:12px"><button onclick="doit('addSquad')">Add squad</button><button class="pri" onclick="autoAs()">Fill squads</button></div>
+  ${D.squads.map(s=>`<div class="row"><div><b>Squad ${s.no}</b><br><small class="${s.count>D.size?'err':'mut'}">${s.count} of ${D.size} youths</small></div>
+  <select style="width:55%" onchange="doit('setLeader',${s.no},this.value)"><option value="">No leader</option>${D.people.map(p=>`<option value="${esc(p.email)}" ${String(p.email).toLowerCase()===s.leader?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>`).join('')||'<p class="mut">No squads yet. Add one, then add leaders in the Team tab.</p>'}`;
+}
+async function autoAs(){const r=await doit('autoAssign');if(r)toast(r.assigned+' placed.'+(r.left>0?' '+r.left+' left over. Add squads or raise the squad size.':''))}
+const lbl=y=>D.youth.filter(x=>x.name.trim().toLowerCase()===y.name.trim().toLowerCase()).length>1?y.name+' ('+String(y.phone).slice(-4)+')':y.name;
+function tmView(){
+  const adm=D.me.role==='Admin';
+  return `<h3 style="margin-top:0">Make a youth a squad leader</h3><div style="display:grid;gap:8px"><input id="pl" list="yl" placeholder="Tap to pick or type a name"><datalist id="yl">${D.youth.map(y=>`<option value="${esc(lbl(y))}"></option>`).join('')}</datalist><button class="pri" onclick="pickLead()">Make squad leader</button><small>They sign in with their full name and a code you send them. No email needed.</small></div>
+  <h3>People on the team</h3>${D.people.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><br><small>${esc(p.role)}, ${esc(String(p.email).startsWith('id:')?'signs in with name':p.email)}</small>${adm&&p.role!=='Admin'?`<br><small><a style="cursor:pointer;text-decoration:underline" onclick="delAccess('${esc(p.email)}',${!p.canDelete})">${p.canDelete?'Can delete records (turn off)':'Cannot delete records (turn on)'}</a></small>`:''}</div>${p.role==='Admin'?'':`<div class="seg"><button onclick="rstCode('${esc(p.email)}')">Reset code</button><button onclick="rmP('${esc(p.email)}')">Remove</button></div>`}</div>`).join('')}
+  <h3>Add someone who isn't on the youth list</h3><div style="display:grid;gap:8px"><input id="pn2" placeholder="Name"><input id="pe" type="email" placeholder="Email"><input id="pc" placeholder="Access code (6+ characters)"><select id="pr"><option>Leader</option>${adm?'<option>Manager</option>':''}</select><button onclick="addP()">Save person</button></div>`;
+}
+async function addP(){if(await doit('savePerson',{name:$('#pn2')?.value,email:$('#pe')?.value,code:$('#pc')?.value,role:$('#pr')?.value}))toast('Saved.')}
+async function rmP(e){if(confirm('Remove this person? Their squad will have no leader.'))await doit('removePerson',e)}
+function pickLead(){const v=$('#pl').value,y=D.youth.find(x=>lbl(x)===v);if(!y)return toast('Pick a name from the list.');mkLead(y.id)}
+async function rstCode(k){if(!confirm('Make a new code for this person? The old one stops working.'))return;const r=await doit('resetCode',k);if(!r)return;const dg=$('#dlg');dg.innerHTML=`<h2 style="margin-top:0">New code</h2><div class="row"><span class="mut">Sign in with</span><span>${esc(r.name)}</span></div><div class="row"><span class="mut">Access code</span><b>${esc(r.code)}</b></div><p class="mut">Send it privately. It is not shown again.</p><button style="width:100%" onclick="$('#dlg').close()">Done</button>`;show(dg)}
+async function delAccess(k,on){await doit('setDeleteAccess',k,on)}
+function ask(title,body,btn,fn,typed){const dg=$('#dlg');dg.innerHTML=`<h2 style="margin-top:0">${title}</h2><p>${body}</p><input id="rsn" placeholder="Reason (for example: moved away, wrong details)">${typed?'<input id="cfm" placeholder="Type DELETE to confirm" style="margin-top:8px">':''}<div class="bar" style="margin-top:14px"><button onclick="$('#dlg').close()">Cancel</button><button class="pri" id="okb">${btn}</button></div>`;$('#okb').onclick=async()=>{const r=$('#rsn').value.trim();if(r.length<3)return toast('Add a short reason.');if(typed&&$('#cfm').value!=='DELETE')return toast('Type DELETE to confirm.');await fn(r)};show(dg)}
+function delY(id){const y=D.youth.find(x=>x.id===id);ask('Delete record','This permanently removes <b>'+esc(y.name)+'</b> from nexUS, with their attendance and photo. This cannot be undone.','Delete forever',async r=>{if(await doit('deleteYouth',id,r)){$('#dlg').close();toast('Record deleted.')}},true)}
+function reqDel(id){const y=D.youth.find(x=>x.id===id);ask('Request deletion','The admin reviews this request for <b>'+esc(y.name)+'</b> before anything is deleted.','Send request',async r=>{if(await doit('requestDelete',id,r)){$('#dlg').close();toast('Request sent to the admin.')}})}
+async function revDel(rid,ok){if(ok&&!confirm('Permanently delete this record?'))return;if(await doit('reviewDelete',rid,ok))toast(ok?'Record deleted.':'Request declined.')}
+function rqView(){return `<h3 style="margin-top:0">Delete requests</h3>${D.requests.map(r=>`<div class="row"><div><b>${esc(r.name)}</b><br><small>${esc(r.reason)}<br>Asked by ${esc(r.by)}</small></div><div class="seg"><button onclick="revDel('${r.id}',false)">Decline</button><button class="pri" onclick="revDel('${r.id}',true)">Delete</button></div></div>`).join('')||'<p class="mut">No requests waiting.</p>'}`}
+
+if(T)refresh();else loginView();
+</script></body></html>
