@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>nexUS</title><meta name="theme-color" content="#ff6127">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="nexUS">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--o:#ff6127;--g:#858585;--ink:#1d1d1d;--line:#e9e8e5;--soft:#f6f5f2;--ok:#1f9d55;--bad:#d64541;--sp:cubic-bezier(.34,1.56,.64,1)}
@@ -60,24 +58,10 @@ dialog.lb img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pin
 <div id="app"></div><div id="t" class="toast"></div><dialog id="dlg"></dialog><dialog id="lb" class="lb" onclick="this.close()"></dialog>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const API='https://script.google.com/macros/s/AKfycbwWMBAZU5MCQqyVz2GoUlBhWGSoAuAvEKDBbnqlFUldO2BqTgsNOzi4iAdLl4MA3PVpZw/exec';   // the Apps Script back end
-const st={get:()=>{try{return localStorage.getItem('nx_t')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('nx_t',v):localStorage.removeItem('nx_t')}catch(e){}}};
+const st={get:()=>{try{return sessionStorage.getItem('t')||''}catch(e){return ''}},set:v=>{try{v?sessionStorage.setItem('t',v):sessionStorage.removeItem('t')}catch(e){}}};
 const ymd=o=>new Date(Date.now()+o*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let ip,T=st.get(),D,tab='youth',q='',filt='all',gf='all',rs='',marks={},rd=ymd(0);
-const run=async(fn,...a)=>{   // API boundary: a plain POST, no cookies, so extra Google accounts on the phone cannot interfere
-  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
-  try{
-    const r=await fetch(API,{method:'POST',body:JSON.stringify({fn,args:a}),redirect:'follow',signal:ac.signal});
-    const j=await r.json();
-    if(j.error)throw new Error(j.error);
-    return j.data;
-  }catch(e){
-    if(e.name==='AbortError')throw new Error('That took too long. Check your connection and try again.');
-    if(e.name==='SyntaxError')throw new Error('The server sent an unexpected reply. Try again in a moment.');
-    if(e.name==='TypeError')throw new Error('No connection to the server. Check your internet and try again.');
-    throw e;
-  }finally{clearTimeout(tm)}
-};
+let T=st.get(),D,tab='youth',q='',filt='all',gf='all',rs='',marks={},rd=ymd(0);
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
 const mgr=()=>D.me.role!=='Leader',ini=y=>y.name.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(),show=d=>{if(!d.open)d.showModal()};
 function toast(m){const e=$('#t');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>{e.classList.remove('show');const x=$('#dt');if(x)x.remove()},3500);const d=$('#dlg');if(d.open){let x=$('#dt');if(!x){x=document.createElement('p');x.id='dt';x.className='err';d.appendChild(x)}x.textContent=m}}
 let busy=0;const KEEP=new Set(['saveRegister']);
@@ -86,9 +70,6 @@ function fail(e){const m=String(e&&e.message||e);if(m.includes('SESSION')){out()
 async function act(fn,...a){busy++;document.body.classList.add('busy');try{return await run(fn,T,...a)}catch(e){fail(e);return null}finally{if(!--busy)document.body.classList.remove('busy')}}
 async function refresh(){const d=await act('getData');if(d){D=d;render()}}
 async function doit(fn,...a){const x=await act('api',fn,a);if(x&&x.d){D=x.d;render();return x.r||{ok:true}}if(!KEEP.has(fn)&&D)render();return null}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(D)render()});
-async function installApp(){if(!ip)return;ip.prompt();await ip.userChoice;ip=null;if(D)render()}
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function out(){T='';st.set('');loginView()}
 
 function loginView(){
@@ -105,7 +86,7 @@ async function signIn(){
 function render(){
   const tabs=(mgr()?[['youth','Youth'],['reg','Register'],['sq','Squads'],['tm','Team']]:[['youth','My squad'],['reg','Register']]).concat(D.me.canDelete?[['rq','Requests'+(D.requests.length?' ('+D.requests.length+')':'')]]:[]);
   const V={youth:youthView,reg:regView,sq:sqView,tm:tmView,rq:rqView}[tab]();
-  $('#app').innerHTML=`<header class="top"><h1 class="logo"><span>nex</span><b>US</b></h1><div class="who"><b>${esc(D.me.name)}</b><small>${esc(D.me.role)}</small>${ip?'<a onclick="installApp()">Install app</a> &nbsp; ':''}<a onclick="out()">Sign out</a></div></header>
+  $('#app').innerHTML=`<header class="top"><h1 class="logo"><span>nex</span><b>US</b></h1><div class="who"><b>${esc(D.me.name)}</b><small>${esc(D.me.role)}</small><a onclick="out()">Sign out</a></div></header>
   <nav>${tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="nv('${t[0]}')">${t[1]}</button>`).join('')}</nav><main class="fade">${V}</main>`;
   if(tab==='youth'){drawList();$('#q').oninput=e=>{q=e.target.value;drawList()};if($('#f'))$('#f').onchange=e=>{filt=e.target.value;drawList()};$('#g').onchange=e=>{gf=e.target.value;drawList()}}
   if(tab==='reg'){$('#rd').onchange=e=>{rd=e.target.value;render()};if($('#rs'))$('#rs').onchange=e=>{rs=e.target.value;render()}}
