@@ -44,6 +44,11 @@ dialog::backdrop{background:#0007;backdrop-filter:blur(3px)}
 h3{margin:22px 0 4px}
 body.busy::before{content:'';position:fixed;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--o),transparent);animation:ld 1s linear infinite;z-index:100000}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+nav button{padding:4px;line-height:1.2;white-space:normal;text-align:center;min-width:0}
+.mchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}.mchip{min-height:38px;padding:6px 12px;border-radius:99px;white-space:nowrap;flex:0 0 auto}.mchip.on{background:var(--o);color:#fff;border-color:var(--o)}.mchip small{color:inherit;opacity:.75;margin-left:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}.stat b{font-size:26px;display:block;line-height:1.1}.stat small{display:block}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0}.bar1{width:100%;max-width:46px;background:linear-gradient(var(--o),#ff8a4c);border-radius:6px 6px 0 0;min-height:2px}.bcol small{font-size:11px}
+.okt{color:var(--ok)}
 @media(max-width:560px){dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:20px 20px 0 0}}
 @media(min-width:900px){body{padding:0 0 0 210px}.top{margin-left:-210px}
 nav{top:0;bottom:auto;right:auto;width:210px;flex-direction:column;padding:78px 12px 12px;border-top:0;border-right:1px solid var(--line);gap:4px;z-index:4}
@@ -63,7 +68,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]
 const API='https://script.google.com/macros/s/AKfycbwWMBAZU5MCQqyVz2GoUlBhWGSoAuAvEKDBbnqlFUldO2BqTgsNOzi4iAdLl4MA3PVpZw/exec';   // the Apps Script back end
 const st={get:()=>{try{return localStorage.getItem('nx_t')||''}catch(e){return ''}},set:v=>{try{v?localStorage.setItem('nx_t',v):localStorage.removeItem('nx_t')}catch(e){}}};
 const ymd=o=>new Date(Date.now()+o*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-let ip,T=st.get(),D,tab='youth',q='',filt='all',gf='all',rs='',marks={},rd=ymd(0);
+let ip,bm='all',T=st.get(),D,tab='youth',q='',filt='all',gf='all',rs='',marks={},rd=ymd(0);
 const run=async(fn,...a)=>{   // API boundary: a plain POST, no cookies, so extra Google accounts on the phone cannot interfere
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
   try{
@@ -84,12 +89,12 @@ let busy=0;const KEEP=new Set(['saveRegister']);
 function fail(e){const m=String(e&&e.message||e);if(m.includes('SESSION')){out();return}toast(m.replace(/^Error:\s*/,''))}
 // API boundary: every server call goes through run()/act(). When moving off Apps Script, swap run() for fetch/WebSocket and the screens stay as they are.
 async function act(fn,...a){busy++;document.body.classList.add('busy');try{return await run(fn,T,...a)}catch(e){fail(e);return null}finally{if(!--busy)document.body.classList.remove('busy')}}
-async function refresh(){const d=await act('getData');if(d){D=d;render()}}
-async function doit(fn,...a){const x=await act('api',fn,a);if(x&&x.d){D=x.d;render();return x.r||{ok:true}}if(!KEEP.has(fn)&&D)render();return null}
+async function refresh(){const d=await act('getData');if(d){d.reach=d.reach||[];d.events=d.events||[];const first=!D;D=d;if(first&&mgr())tab='home';render()}}
+async function doit(fn,...a){const x=await act('api',fn,a);if(x&&x.d){x.d.reach=x.d.reach||[];x.d.events=x.d.events||[];D=x.d;render();return x.r||{ok:true}}if(!KEEP.has(fn)&&D)render();return null}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;if(D)render()});
 async function installApp(){if(!ip)return;ip.prompt();await ip.userChoice;ip=null;if(D)render()}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-function out(){T='';st.set('');loginView()}
+function out(){T='';D=undefined;st.set('');loginView()}
 
 function loginView(){
   $('#app').innerHTML=`<div class="login fade"><h1 class="logo"><span>nex</span><b>US</b></h1><p class="mut">Sign in with your email or full name, and your access code.</p>
@@ -102,14 +107,46 @@ async function signIn(){
   T=r.token;st.set(T);refresh();
 }
 
+const wide=()=>!window.matchMedia||matchMedia('(min-width:900px)').matches;
+const today0=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const fmtW=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long'});
+const waNum=p=>String(p).replace(/\D/g,'').replace(/^0/,'234');
+const waLink=(y,m)=>'https://wa.me/'+waNum(y.phone)+'?text='+encodeURIComponent(m);
+const first=y=>y.nick||y.name.trim().split(/\s+/)[0];
+const wishText=y=>'Happy birthday, '+first(y)+'! We are so glad you are part of this family. Have a blessed day.';
+function bdNext(y){const m=+y.bi.slice(5,7),d=+y.bi.slice(8,10),t=today0(),mk=yr=>new Date(yr,m-1,(m===2&&d===29&&new Date(yr,2,0).getDate()<29)?28:d);let n=mk(t.getFullYear());if(n<t)n=mk(t.getFullYear()+1);return n}
+const bdDays=y=>Math.round((bdNext(y)-today0())/864e5);
+const bdToday=()=>D.youth.filter(y=>y.bi&&bdDays(y)===0);
+const evDays=e=>Math.round((new Date(e.date+'T00:00:00')-today0())/864e5);
+const when=k=>k===0?'today':k===1?'tomorrow':'in '+k+' days';
+function tabList(){
+  const rc=D.reach.filter(r=>!r.contacted).length,bt=bdToday().length,b=n=>n?' ('+n+')':'';
+  const t=mgr()?[['home','Home'],['youth','Youth'],['reach','Reach out'+b(rc)],['reg','Register'+b(D.reopen.length)],['bday','Birthdays'+b(bt)],['evt','Events'],['sq','Squads'],['tm','Team']]
+    :[['youth','My squad'],['reach','Reach out'+b(rc)],['reg','Register'],['bday','Birthdays'+b(bt)],['evt','Events']];
+  if(D.me.canDelete)t.push(['rq','Requests'+b(D.requests.length)]);
+  return t;
+}
 function render(){
-  const tabs=(mgr()?[['youth','Youth'],['reg','Register'+(D.reopen.length?' ('+D.reopen.length+')':'')],['sq','Squads'],['tm','Team']]:[['youth','My squad'],['reg','Register']]).concat(D.me.canDelete?[['rq','Requests'+(D.requests.length?' ('+D.requests.length+')':'')]]:[]);
-  const V={youth:youthView,reg:regView,sq:sqView,tm:tmView,rq:rqView}[tab]();
+  const all=tabList();if(!all.some(t=>t[0]===tab))tab=all[0][0];
+  const more=!wide()&&all.length>5,tabs=more?all.slice(0,4):all,rest=more?all.slice(4):[];
+  const V={home:homeView,youth:youthView,reach:reachView,reg:regView,bday:bdayView,evt:evtView,sq:sqView,tm:tmView,rq:rqView}[tab]();
   $('#app').innerHTML=`<header class="top"><h1 class="logo"><span>nex</span><b>US</b></h1><div class="who"><b>${esc(D.me.name)}</b><small>${esc(D.me.role)}</small>${ip?'<a onclick="installApp()">Install app</a> &nbsp; ':''}<a onclick="out()">Sign out</a></div></header>
-  <nav>${tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="nv('${t[0]}')">${t[1]}</button>`).join('')}</nav><main class="fade">${V}</main>`;
+  <nav>${tabs.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="nv('${t[0]}')">${t[1]}</button>`).join('')}${more?`<button class="${rest.some(r=>r[0]==tab)?'on':''}" onclick="moreDlg()">More</button>`:''}</nav><main class="fade">${banners()}${V}</main>`;
   if(tab==='youth'){drawList();$('#q').oninput=e=>{q=e.target.value;drawList()};if($('#f'))$('#f').onchange=e=>{filt=e.target.value;drawList()};$('#g').onchange=e=>{gf=e.target.value;drawList()}}
   if(tab==='reg'){$('#rd').onchange=e=>{rd=e.target.value;render()};if($('#rs'))$('#rs').onchange=e=>{rs=e.target.value;render()}}
 }
+function moreDlg(){const rest=tabList().slice(4),dg=$('#dlg');dg.innerHTML=`<h2 style="margin-top:0">More</h2><div style="display:grid;gap:8px">${rest.map(t=>`<button class="${t[0]==tab?'pri':''}" onclick="$('#dlg').close();nv('${t[0]}')">${esc(t[1])}</button>`).join('')}</div><button style="width:100%;margin-top:12px" onclick="$('#dlg').close()">Close</button>`;show(dg)}
+if(window.matchMedia)matchMedia('(min-width:900px)').addEventListener&&matchMedia('(min-width:900px)').addEventListener('change',()=>{if(D)render()});
+function banners(){
+  let hid='';try{hid=localStorage.getItem('nx_bd_'+ymd(0))||''}catch(e){}
+  let h='';const bt=bdToday();
+  if(bt.length&&!hid)h+=`<div class="alert"><b>${bt.length>1?'Birthdays today':'Birthday today'}</b>${bt.map(y=>`<div class="row" style="border:0"><span>Today is <b>${esc(first(y))}</b>'s birthday. Send them a wish.</span><a class="btn pri" href="${waLink(y,wishText(y))}" target="_blank" rel="noopener">Send wish</a></div>`).join('')}<a onclick="hideBd()" style="cursor:pointer;text-decoration:underline;font-size:13px">Dismiss for today</a></div>`;
+  D.events.filter(e=>{const k=evDays(e);return k>=0&&k<=(mgr()?14:3)}).slice(0,2).forEach(e=>{const k=evDays(e);h+=`<div class="alert"><b>${esc(e.title)}</b> is ${when(k)}. ${k<=3?'Remind your squad.':'Time to share the flyer.'} <a style="cursor:pointer;text-decoration:underline;font-weight:600" onclick="${k<=3?`remindDlg('${e.id}')`:`nv('evt')`}">${k<=3?'Message the squad':'Open events'}</a></div>`});
+  return h;
+}
+function hideBd(){try{localStorage.setItem('nx_bd_'+ymd(0),'1')}catch(e){}render()}
 function nv(t){tab=t;render();scrollTo(0,0)}
 document.addEventListener('keydown',e=>{if(e.key==='/'&&D&&tab==='youth'&&$('#q')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#q').focus()}});
 
@@ -121,11 +158,12 @@ function sqLabel(no){const s=D.squads.find(x=>x.no==no);return 'Squad '+no+(s&&s
 function youthView(){
   const al=alerts();
   return `${al.length?`<div class="alert"><b>${al.length} need a call.</b> They missed their last two Sundays.<br>${al.map(y=>`<a onclick="openY('${y.id}')">${esc(y.nick||y.name)}</a>`).join('')}</div>`:''}
-  <div class="bar"><button class="pri" onclick="addY()">+ Add youth</button></div>
+  <div class="bar"><button class="pri" onclick="addY()">+ Add youth</button><button onclick="copyNums(curList())">Copy numbers</button></div>
   <div class="bar" style="flex-wrap:wrap"><input id="q" style="flex:1 1 100%" placeholder="Search ${D.youth.length} youths (press / to jump here)" value="${esc(q)}"><select id="g" style="flex:1"><option value="all">Brothers and sisters</option><option value="Brother" ${gf==='Brother'?'selected':''}>Brothers</option><option value="Sister" ${gf==='Sister'?'selected':''}>Sisters</option><option value="none" ${gf==='none'?'selected':''}>Not set</option></select>${mgr()?`<select id="f" style="flex:1"><option value="all">All squads</option><option value="none" ${filt==='none'?'selected':''}>Unassigned</option>${D.squads.map(s=>`<option value="${s.no}" ${String(s.no)===filt?'selected':''}>Squad ${s.no}</option>`).join('')}</select>`:''}</div>
   <small id="cnt"></small>
   <ul class="list" id="ul"></ul>`;
 }
+const curList=()=>D.youth.filter(y=>(y.name+' '+y.nick).toLowerCase().includes(q.toLowerCase())&&(filt==='all'||(filt==='none'&&!y.squad)||String(y.squad)===filt)&&(gf==='all'||(gf==='none'?!y.sex:y.sex===gf)));
 function drawList(){
   const L=D.youth.filter(y=>(y.name+' '+y.nick).toLowerCase().includes(q.toLowerCase())&&(filt==='all'||(filt==='none'&&!y.squad)||String(y.squad)===filt)&&(gf==='all'||(gf==='none'?!y.sex:y.sex===gf)));
   $('#cnt').textContent=L.length+' shown';
@@ -173,6 +211,68 @@ async function saveY(id){
   const r=await doit(id?'editYouth':'addYouth',...(id?[id,d]:[d]));if(!r)return;
   if(id){openY(id);toast('Saved.');return}
   if(D.youth.find(x=>x.id===r.id)){openY(r.id);toast(r.placed?'Youth added to Squad '+r.placed+'.':'Youth added.')}else{$('#dlg').close();toast('Youth added. Ask an admin to place them in a squad.')}
+}
+
+
+/* ---------- home dashboard (admin and managers) ---------- */
+const svcDates=()=>[...new Set([...D.finals,...D.regs.map(r=>r.d)])].sort();
+function homeView(){
+  const tot=D.youth.filter(y=>y.squad).length,ds=svcDates().slice(-8),P=d=>D.att.filter(a=>a.d===d&&a.s==='Present').length,last=ds[ds.length-1],lp=last?P(last):0,mx=Math.max(1,tot);
+  const sq=D.squads.map(s=>{const m=D.youth.filter(y=>String(y.squad)===String(s.no)),ids=new Set(m.map(y=>y.id)),d4=ds.slice(-4),pc=d=>m.length?Math.round(100*D.att.filter(a=>a.d===d&&a.s==='Present'&&ids.has(a.id)).length/m.length):0;return{s,n:m.length,last:last?pc(last):0,avg:d4.length?Math.round(d4.reduce((a,d)=>a+pc(d),0)/d4.length):0}});
+  const todo=D.reach.filter(r=>!r.contacted).length,away=D.reach.filter(r=>r.streak>=4).length,fresh=D.youth.filter(y=>y.since&&y.since>=ymd(-30)).length,bw=D.youth.filter(y=>y.bi&&bdDays(y)<=7).length,nos=D.youth.filter(y=>!y.squad).length;
+  return `<div class="stats"><div class="stat" onclick="nv('reg')"><b>${lp}</b><small>present${last?' on '+fmt(last):''}</small><small class="mut">${tot?Math.round(100*lp/tot):0}% of ${tot}</small></div><div class="stat" onclick="nv('reach')"><b>${todo}</b><small>need a call</small><small class="mut">${away} away 4+ services</small></div><div class="stat"><b>${fresh}</b><small>new in 30 days</small></div><div class="stat" onclick="nv('bday')"><b>${bw}</b><small>birthdays this week</small></div></div>
+  ${nos?`<div class="alert"><b>${nos} youth${nos>1?'s are':' is'} not in a squad.</b> They can't be tracked until they are placed. Open Squads, then Fill squads.</div>`:''}
+  <div class="card"><div class="row" style="border:0"><b>Attendance, last ${ds.length||8} services</b></div>${ds.length?`<div class="bars">${ds.map(d=>{const p=P(d);return `<div class="bcol"><small>${p}</small><div class="bar1" style="height:${Math.round(100*p/mx)}px"></div><small>${fmt(d)}</small></div>`}).join('')}</div>`:'<p class="mut">No services recorded yet.</p>'}</div>
+  <div class="card"><div class="row" style="border:0"><b>By squad</b><small>last service / 4-service average</small></div>${sq.map(x=>`<div class="row"><span>${esc(sqLabel(x.s.no))}<br><small>${x.n} youths</small></span><span><b>${x.last}%</b> <small>/ ${x.avg}%</small></span></div>`).join('')||'<p class="mut">No squads yet.</p>'}</div>
+  <div class="card"><div class="row" style="border:0"><b>Data</b></div><div class="bar"><button onclick="exportCsv()">Export directory (CSV)</button>${D.me.role==='Admin'?'<button onclick="backup()">Back up now</button>':''}</div>${D.me.role==='Admin'?`<small class="mut">Last backup: ${D.backup?fmt(D.backup):'none yet. Run startWeeklyBackup once in Apps Script to make it automatic.'}</small>`:''}</div>`;
+}
+async function exportCsv(){
+  const r=await act('exportData');if(!r)return;
+  const csv='\ufeff'+r.rows.map((row,i)=>row.map((c,j)=>{c=String(c==null?'':c).replace(/"/g,'""');return i>0&&(j===2||j===3)&&c?'="'+c+'"':'"'+c+'"'}).join(',')).join('\r\n');   // phone numbers keep their leading 0 in Excel
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),dg=$('#dlg');
+  dg.innerHTML=`<h2 style="margin-top:0">Directory ready</h2><p class="mut">${r.rows.length-1} youths. Open it in Excel or Google Sheets.</p><div class="bar"><a class="btn pri" href="${u}" download="nexus-directory-${ymd(0)}.csv">Download</a></div><button style="width:100%" onclick="$('#dlg').close()">Close</button>`;show(dg);
+}
+async function backup(){if(!confirm('Save a backup copy of the sheet in Drive now?'))return;if(await doit('backupNow'))toast('Backup saved in Drive.')}
+
+/* ---------- reach out ---------- */
+function reachView(){
+  const R=D.reach.map(r=>({r,y:D.youth.find(x=>x.id===r.id)})).filter(x=>x.y),by=(a,b)=>b.r.streak-a.r.streak;
+  const todo=R.filter(x=>!x.r.contacted).sort(by),done=R.filter(x=>x.r.contacted).sort(by);
+  const row=x=>{const y=x.y,r=x.r,m='Hi '+first(y)+', we missed you at church. Hope all is well? We would love to see you soon.';return `<li style="cursor:default"><i>${esc(ini(y))}</i><div style="flex:1"><b>${esc(y.name)}</b><br><small>Missed ${r.streak} in a row, ${r.last?'last present '+fmt(r.last):'not marked present yet'}${y.squad?', '+esc(sqLabel(y.squad)):''}</small>${r.contacted?`<br><small class="okt">${esc(r.contacted.outcome)} on ${fmt(r.contacted.when)} by ${esc(r.contacted.by)}</small>`:''}</div><div class="seg"><a class="btn" href="tel:${esc(y.phone)}">Call</a><a class="btn" href="${waLink(y,m)}" target="_blank" rel="noopener">WhatsApp</a><button onclick="logDlg('${y.id}')">Log</button></div></li>`};
+  return `<p class="mut" style="margin-top:0">Youths who missed two or more services in a row. They leave this list when they are marked present.</p><h3 style="margin-top:8px">To call (${todo.length})</h3><ul class="list">${todo.map(row).join('')||'<li class="empty">Nobody needs a call right now.</li>'}</ul>${done.length?`<h3>Already contacted (${done.length})</h3><ul class="list">${done.map(row).join('')}</ul>`:''}`;
+}
+function logDlg(id){const y=D.youth.find(x=>x.id===id),dg=$('#dlg');dg.innerHTML=`<h2 style="margin-top:0">How did it go?</h2><p>${esc(y.name)}</p><div style="display:grid;gap:8px"><button class="pri" onclick="logR('${id}','Reached')">Reached them</button><button onclick="logR('${id}','No answer')">No answer</button><button onclick="logR('${id}','Will visit')">Will visit</button><button onclick="$('#dlg').close()">Cancel</button></div>`;show(dg)}
+async function logR(id,o){if(await doit('logReach',id,o)){$('#dlg').close();toast('Logged.')}}
+
+/* ---------- birthdays ---------- */
+function bdayView(){
+  const B=D.youth.filter(y=>y.bi),none=D.youth.filter(y=>!y.bi),cnt=Array(12).fill(0);B.forEach(y=>cnt[+y.bi.slice(5,7)-1]++);
+  let L=B.slice();
+  if(bm==='all')L.sort((a,b)=>bdNext(a)-bdNext(b)||a.name.localeCompare(b.name));
+  else{L=L.filter(y=>+y.bi.slice(5,7)===+bm);L.sort((a,b)=>+a.bi.slice(8,10)-+b.bi.slice(8,10)||a.name.localeCompare(b.name))}
+  const chip=(v,l,n)=>`<button class="mchip ${String(bm)===String(v)?'on':''}" onclick="bm='${v}';render()">${l}<small>${n}</small></button>`;
+  return `<div class="mchips">${chip('all','All',B.length)}${MON.map((m,i)=>chip(i+1,m.slice(0,3),cnt[i])).join('')}</div>
+  <p class="mut">${bm==='all'?B.length+' birthdays, coming up next first':cnt[bm-1]+' celebrating in '+MON[bm-1]}</p>
+  <ul class="list">${L.map(y=>{const k=bdDays(y);return `<li onclick="openY('${y.id}')"><i>${esc(ini(y))}</i><div style="flex:1"><b>${esc(y.name)}</b><br><small>${fmtW(bdNext(y))} (${when(k)})</small></div><a class="btn ${k===0?'pri':''}" onclick="event.stopPropagation()" href="${waLink(y,wishText(y))}" target="_blank" rel="noopener">Wish</a></li>`}).join('')||'<li class="empty">No birthdays here.</li>'}</ul>
+  ${none.length?`<p class="mut" style="margin-top:16px">${none.length} without a birthday saved. Tap a name to add it:</p><div>${none.slice(0,40).map(y=>`<a style="cursor:pointer;text-decoration:underline;margin-right:12px;display:inline-block" onclick="openY('${y.id}')">${esc(first(y))}</a>`).join('')}</div>`:''}`;
+}
+
+/* ---------- events ---------- */
+function evtView(){
+  const f=mgr()?`<div class="card"><div class="row" style="border:0"><b>Add an event</b></div><div style="display:grid;gap:8px"><input id="e_t" placeholder="Title (for example: The Nexus)"><input id="e_d" type="date"><input id="e_h" placeholder="Time (for example: 4:00 PM)"><input id="e_p" placeholder="Place"><input id="e_n" placeholder="Note (optional)"><button class="pri" onclick="addEv()">Add event</button></div></div>`:'';
+  return f+`<h3 style="margin-top:0">Upcoming</h3>`+(D.events.map(e=>{const k=evDays(e);return `<div class="card"><div class="row" style="border:0"><div><b>${esc(e.title)}</b><br><small>${fmtW(new Date(e.date+'T00:00:00'))}${e.time?', '+esc(e.time):''}${e.place?', '+esc(e.place):''}</small>${e.note?`<br><small>${esc(e.note)}</small>`:''}</div><span class="chip ${k>=0?'ok':''}">${k<0?'Past':k===0?'Today':when(k)}</span></div><div class="bar">${k>=0?`<button onclick="remindDlg('${e.id}')">Message the squad</button>`:''}${mgr()?`<button onclick="delEv('${e.id}')">Delete</button>`:''}</div></div>`}).join('')||'<p class="mut">No events yet.</p>');
+}
+async function addEv(){if(await doit('addEvent',{title:$('#e_t').value,date:$('#e_d').value,time:$('#e_h').value,place:$('#e_p').value,note:$('#e_n').value}))toast('Event added.')}
+async function delEv(id){if(confirm('Delete this event?'))await doit('deleteEvent',id)}
+function remindDlg(id,sqno){
+  const e=D.events.find(x=>x.id===id),k=evDays(e),sel=mgr()?String(sqno||(D.squads[0]&&D.squads[0].no)||''):'',L=mgr()?D.youth.filter(y=>String(y.squad)===sel):D.youth,dg=$('#dlg');window._cl=L;
+  const m=y=>'Hi '+first(y)+', a reminder: '+e.title+' is '+(k===0?'today':k===1?'tomorrow':'on '+fmt(e.date))+(e.time?' at '+e.time:'')+(e.place?', '+e.place:'')+'. We would love to see you there!';
+  dg.innerHTML=`<h2 style="margin-top:0">${esc(e.title)}</h2>${mgr()?`<select style="margin-bottom:8px" onchange="remindDlg('${id}',this.value)">${D.squads.map(s=>`<option value="${s.no}" ${String(s.no)===sel?'selected':''}>${esc(sqLabel(s.no))}</option>`).join('')}</select>`:''}<p class="mut">Tap WhatsApp next to a name to send the reminder.</p><div style="max-height:46vh;overflow:auto">${L.map(y=>`<div class="row"><span>${esc(y.name)}</span><a class="btn" href="${waLink(y,m(y))}" target="_blank" rel="noopener">WhatsApp</a></div>`).join('')||'<p class="mut">No youths here yet.</p>'}</div><div class="bar" style="margin-top:12px"><button onclick="copyNums(window._cl)">Copy numbers</button><button onclick="$('#dlg').close()">Close</button></div>`;show(dg);
+}
+async function copyNums(L){
+  const t=L.map(y=>y.phone).filter(Boolean).join('\n');
+  try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){toast('Could not copy.');ta.remove();return}ta.remove()}
+  toast(L.filter(y=>y.phone).length+' numbers copied.');
 }
 
 /* ---------- register ---------- */
